@@ -140,6 +140,8 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`,
           }}
         />
+        {/* Keep HubSpot tracking, but don't load the HubSpot chat bubble (the Revlyn Advisor replaces it). */}
+        <script dangerouslySetInnerHTML={{ __html: "window.hsConversationsSettings = { loadImmediately: false };" }} />
         <script id="hs-script-loader" async defer src={`https://js.hs-scripts.com/${HUBSPOT_PORTAL_ID}.js`} />
       </body>
     </html>
