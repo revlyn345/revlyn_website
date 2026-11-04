@@ -8,6 +8,10 @@
     "priority": "0.7"
   },
   {
+    "path": "/advisor",
+    "priority": "0.7"
+  },
+  {
     "path": "/approach",
     "priority": "0.7"
   },

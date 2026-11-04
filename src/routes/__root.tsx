@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
+import { AdvisorLauncher } from "../components/advisor/AdvisorLauncher";
 import { GA_MEASUREMENT_ID, HUBSPOT_PORTAL_ID, OG_IMAGE, SITE_NAME, organizationSchema, websiteSchema } from "../lib/seo";
 
 function NotFoundComponent() {
@@ -197,6 +198,7 @@ function RootComponent() {
           <Outlet />
         </PageTransition>
         <Footer />
+        <AdvisorLauncher />
       </div>
     </QueryClientProvider>
   );

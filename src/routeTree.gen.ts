@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdvisorRouteImport } from './routes/advisor'
 import { Route as ApproachRouteImport } from './routes/approach'
 import { Route as BlogRouteRouteImport } from './routes/blog/route'
 import { Route as BookACallRouteImport } from './routes/book-a-call'
@@ -82,6 +83,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdvisorRoute = AdvisorRouteImport.update({
+  id: '/advisor',
+  path: '/advisor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApproachRoute = ApproachRouteImport.update({
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/partnerships': typeof PartnershipsRouteRouteWithChildren
   '/revops': typeof RevopsRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/advisor': typeof AdvisorRoute
   '/approach': typeof ApproachRoute
   '/book-a-call': typeof BookACallRoute
   '/contact': typeof ContactRoute
@@ -469,6 +476,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/advisor': typeof AdvisorRoute
   '/approach': typeof ApproachRoute
   '/book-a-call': typeof BookACallRoute
   '/contact': typeof ContactRoute
@@ -536,6 +544,7 @@ export interface FileRoutesById {
   '/partnerships': typeof PartnershipsRouteRouteWithChildren
   '/revops': typeof RevopsRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/advisor': typeof AdvisorRoute
   '/approach': typeof ApproachRoute
   '/book-a-call': typeof BookACallRoute
   '/contact': typeof ContactRoute
@@ -604,6 +613,7 @@ export interface FileRouteTypes {
     | '/partnerships'
     | '/revops'
     | '/about'
+    | '/advisor'
     | '/approach'
     | '/book-a-call'
     | '/contact'
@@ -664,6 +674,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/advisor'
     | '/approach'
     | '/book-a-call'
     | '/contact'
@@ -730,6 +741,7 @@ export interface FileRouteTypes {
     | '/partnerships'
     | '/revops'
     | '/about'
+    | '/advisor'
     | '/approach'
     | '/book-a-call'
     | '/contact'
@@ -797,6 +809,7 @@ export interface RootRouteChildren {
   PartnershipsRouteRoute: typeof PartnershipsRouteRouteWithChildren
   RevopsRouteRoute: typeof RevopsRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AdvisorRoute: typeof AdvisorRoute
   ApproachRoute: typeof ApproachRoute
   BookACallRoute: typeof BookACallRoute
   ContactRoute: typeof ContactRoute
@@ -835,6 +848,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advisor': {
+      id: '/advisor'
+      path: '/advisor'
+      fullPath: '/advisor'
+      preLoaderRoute: typeof AdvisorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/approach': {
@@ -1411,6 +1431,7 @@ const rootRouteChildren: RootRouteChildren = {
   PartnershipsRouteRoute: PartnershipsRouteRouteWithChildren,
   RevopsRouteRoute: RevopsRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AdvisorRoute: AdvisorRoute,
   ApproachRoute: ApproachRoute,
   BookACallRoute: BookACallRoute,
   ContactRoute: ContactRoute,
