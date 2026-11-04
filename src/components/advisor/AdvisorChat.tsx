@@ -162,7 +162,7 @@ export function AdvisorChat({ variant = "panel", onClose }: { variant?: "panel" 
               <p className="mt-1 text-xs text-ink/60">Leave your email and the team will follow up on this conversation. Or <Link to="/book-a-call" className="font-bold text-brand">book a call</Link>.</p>
               <div className="mt-3 flex gap-2">
                 <label className="sr-only" htmlFor={`adv-email-${variant}`}>Work email</label>
-                <input id={`adv-email-${variant}`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="min-w-0 flex-1 rounded-full border border-ink/15 bg-background px-4 py-2 text-sm outline-none focus:border-brand" />
+                <input id={`adv-email-${variant}`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="min-w-0 flex-1 rounded-full border border-ink/15 bg-background px-4 py-2 text-base outline-none focus:border-brand sm:text-sm" />
                 <button type="submit" disabled={emailBusy} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-bold text-cream disabled:opacity-60"><Mail size={14} aria-hidden="true" /> Send</button>
               </div>
               {emailErr && <p className="mt-2 text-xs text-destructive">{emailErr}</p>}
@@ -182,9 +182,9 @@ export function AdvisorChat({ variant = "panel", onClose }: { variant?: "panel" 
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(input); } }}
             rows={1}
             maxLength={1000}
-            placeholder="Ask about HubSpot, pipelines, automation..."
+            placeholder="Ask about HubSpot or RevOps..."
             aria-label="Your question"
-            className="max-h-32 min-h-[2.25rem] flex-1 resize-none bg-transparent py-1.5 text-sm outline-none"
+            className="max-h-32 min-h-[2.25rem] flex-1 resize-none bg-transparent py-1.5 text-base outline-none sm:text-sm"
           />
           <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-brand text-cream transition hover:brightness-110 disabled:opacity-40">
             <ArrowUp size={18} />
