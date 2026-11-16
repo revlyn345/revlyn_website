@@ -228,7 +228,7 @@ function Index() {
                 Find your revenue leaks
               </a>
             </div>
-            <a href="#build" className="mt-12 inline-flex items-center gap-2 text-sm font-bold text-ink/50 transition-colors hover:text-ink animate-rise-in" style={{ animationDelay: "0.45s" }}>Scroll and watch your spreadsheet become a system<ArrowDown size={18} className="animate-bounce" aria-hidden="true" /></a>
+            
           </div>
           <div className="animate-rise-in px-6 py-10 sm:px-12" style={{ animationDelay: "0.3s" }}><HeroDashboard3D /></div>
           </div>
@@ -254,7 +254,7 @@ function Index() {
                 </div></Tilt>
               ))}
             </div>
-            <a href="#build" className="mt-10 inline-flex items-center gap-2 text-sm font-bold text-ink/60 hover:text-brand">Watch how we fix it <ArrowDown size={16} aria-hidden="true" /></a>
+            
           </div>
         </section>
         <section aria-labelledby="what-is-revlyn" className="py-20 sm:py-28">
@@ -382,7 +382,7 @@ function Index() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-sm text-ink/45">A typical shape. Your plan is agreed in writing before we start.</p>
+            
           </div>
         </section>
         <section id="results" className="py-20 sm:py-28">
