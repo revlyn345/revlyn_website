@@ -1,0 +1,111 @@
+// Blog posts that moved. Used in two places: visitors to an old address get a
+// permanent (301) redirect, and links inside posts are corrected as they load.
+//
+// To merge two posts: add "old-slug": "slug-to-keep" to mergedPosts.
+
+/** Posts that repeated another post, and the version that was kept. */
+export const mergedPosts: Record<string, string> = {
+  "7-crm-factors-for-midmarket-saas-teams-in-2026": "how-to-choose-saas-crm-automation",
+  "best-ai-platforms-for-b2b-saas-in-australia": "top-ai-platforms-for-optimizing-b2b-saas-customer-and-revenue-workflows-in-australia",
+  "best-ai-platforms-for-hubspot-revops-in-australia": "top-ai-platforms-for-optimizing-b2b-saas-customer-and-revenue-workflows-in-australia",
+  "best-ai-platforms-for-saas-lifecycle-automation": "best-ai-tools-for-b2b-saas-revenue-automation",
+  "best-ai-platforms-for-saas-revenue-workflows-in-2026": "best-ai-tools-for-b2b-saas-revenue-workflows",
+  "best-ai-revenue-tools-for-indian-saas-teams": "best-ai-tools-for-hubspot-saas-teams-in-india",
+  "best-ai-revenue-workflow-tools-for-b2b-saas": "best-ai-tools-for-b2b-saas-revenue-automation",
+  "best-crm-and-revops-options-in-india-for-saas": "best-crm-and-ai-platforms-for-indian-saas-teams",
+  "best-crm-and-revops-platforms-for-indian-saas-teams": "best-crm-and-ai-platforms-for-indian-saas-teams",
+  "best-crm-and-revops-platforms-for-saas-in-2026": "what-are-the-leading-crms-for-revops-teams-at-tech-companies",
+  "best-crm-and-revops-providers-for-australian-saas": "best-revops-providers-in-australia-for-b2b-saas",
+  "best-crm-and-revops-tools-in-india-for-b2b-saas": "best-crm-and-ai-platforms-for-indian-saas-teams",
+  "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams": "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams-2",
+  "best-crm-platforms-for-saas-lifecycle-data": "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams-2",
+  "best-crm-scaling-saas-startup-four-walls": "best-crm-for-saas-startups-vs-midmarket-teams",
+  "best-crm-tools-for-plg-customer-lifecycle-teams": "best-crm-tools-for-product-led-growth-in-2026",
+  "best-revops-consulting-services-for-india-saas-teams": "best-crm-and-revops-partners-in-india-for-saas",
+  "best-revops-services-for-australian-b2b-saas": "best-revops-providers-in-australia-for-b2b-saas",
+  "how-do-growth-stage-saas-teams-pick-b2b-saas-use-case-solutions": "how-saas-teams-evaluate-use-case-solutions-in-2026",
+  "how-do-revenue-leaders-compare-crms-built-for-product-led-growth": "crm-requirements-for-plg-revenue-leaders-in-2026",
+  "how-plg-crm-software-supports-revenue-leaders": "crm-requirements-for-plg-revenue-leaders-in-2026",
+  "how-product-led-growth-crm-supports-saas-growth": "the-complete-guide-to-plg-crm-software-in-2026",
+  "hubspot-lifecycle-stages-explained": "what-is-a-hubspot-lifecycle-stage",
+  "pipeline-coverage-ratio": "what-is-pipeline-coverage-how-much-pipeline-do-you-need",
+  "what-revenue-leaders-should-look-for-in-a-plg-crm": "crm-requirements-for-plg-revenue-leaders-in-2026",
+  "which-crm-platforms-streamline-revenue-operations-process-design-and-workflows": "what-are-the-leading-crms-for-revops-teams-at-tech-companies",
+  "which-crm-platforms-support-advanced-sales-and-marketing-automation-for-saas": "best-crm-platforms-for-saas-automation-in-2026",
+};
+
+/** Addresses that older posts link to but that never existed. */
+const mistypedSlugs: Record<string, string> = {
+  "5-ways-ai-pricing-models-reshaping-gtm-strategy": "5-ways-ai-pricing-models-are-reshaping-your-gtm-strategy",
+  "ai-vs-automation-in-sales-whats-the-difference": "ai-vs-automation-sales",
+  "bant-vs-meddic-sales-qualification-framework": "bant-vs-meddic",
+  "best-ai-revenue-tools-indian-saas-teams": "best-ai-tools-for-hubspot-saas-teams-in-india",
+  "best-ai-tools-b2b-saas-revenue-automation-lead-to-renewal": "best-ai-tools-for-b2b-saas-revenue-automation",
+  "best-ai-tools-b2b-saas-revenue-workflows-routing-handoffs-hygiene": "best-ai-tools-for-b2b-saas-revenue-workflows",
+  "best-ai-tools-hubspot-saas-teams-india": "best-ai-tools-for-hubspot-saas-teams-in-india",
+  "best-ai-tools-lead-handoff-b2b-saas": "best-ai-tools-for-lead-handoff-in-b2b-saas",
+  "best-crm-integrating-customer-lifecycle-data-saas-gtm-teams": "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams-2",
+  "best-crm-platforms-saas-lifecycle-data": "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams-2",
+  "best-crm-revops-providers-australian-saas": "best-revops-providers-in-australia-for-b2b-saas",
+  "best-revenue-operations-platform-saas-startups": "what-is-the-best-revenue-operations-platform-for-saas-startups",
+  "buyers-guide-b2b-saas-solutions-2026": "a-buyers-guide-to-b2b-saas-solutions-in-2026",
+  "cac-ltv-payback-period-saas-metrics-revops": "cac-ltv-and-payback-period-the-saas-metrics-revops-teams-should-track",
+  "complete-guide-b2b-saas-use-case-mapping": "the-complete-guide-to-b2b-saas-use-case-mapping",
+  "complete-guide-plg-crm-data-unification": "the-complete-guide-to-plg-crm-data-unification",
+  "complete-guide-saas-solution-evaluation": "the-complete-guide-to-saas-solution-evaluation",
+  "complete-guide-saas-solution-fit-2026": "the-complete-guide-to-saas-solution-fit-in-2026",
+  "complete-guide-saas-solution-scorecards": "the-complete-guide-to-saas-solution-scorecards",
+  "crm-best-practices-complete-guide-high-performing-crms": "crm-best-practices-the-complete-guide-to-high-performing-crms",
+  "crm-customization-vs-configuration-what-to-change": "crm-customization-vs-configuration-what-should-you-actually-change",
+  "crm-modernization-what-it-is-why-it-matters": "crm-modernization-what-it-is-and-why-it-matters",
+  "crm-platforms-streamline-revops-process-design-workflows": "what-are-the-leading-crms-for-revops-teams-at-tech-companies",
+  "crm-requirements-plg-revenue-leaders-2026": "crm-requirements-for-plg-revenue-leaders-in-2026",
+  "customer-onboarding-workflows-time-to-first-value": "customer-onboarding-workflows-how-to-shorten-time-to-first-value",
+  "forecast-categories-explained-commit-best-case-pipeline": "forecast-categories-explained",
+  "how-agentic-ai-is-rewiring-b2b-gtm-execution-2026": "how-agentic-ai-is-rewiring-b2b-gtm-execution-in-2026",
+  "how-clean-crm-data-builds-stronger-gtm-pipeline": "how-clean-crm-data-builds-a-stronger-gtm-pipeline",
+  "how-growth-stage-saas-teams-pick-b2b-saas-use-case-solutions": "how-saas-teams-evaluate-use-case-solutions-in-2026",
+  "how-revenue-leaders-compare-crms-product-led-growth": "crm-requirements-for-plg-revenue-leaders-in-2026",
+  "how-saas-teams-evaluate-use-case-solutions-2026": "how-saas-teams-evaluate-use-case-solutions-in-2026",
+  "how-to-choose-a-hubspot-partner-questions-to-ask": "how-to-choose-a-hubspot-partner-12-questions-to-ask-before-you-sign",
+  "how-to-clean-up-hubspot-data-step-by-step": "how-to-clean-up-hubspot-data-a-step-by-step-guide",
+  "how-to-integrate-customer-lifecycle-data-into-your-crm": "best-crm-for-integrating-customer-lifecycle-data-across-saas-go-to-market-teams-2",
+  "how-to-set-sales-quotas-reps-believe": "how-to-set-sales-quotas-that-reps-believe",
+  "hubspot-deal-stages-set-up-sales-pipeline": "hubspot-deal-stages-how-to-set-up-your-sales-pipeline",
+  "hubspot-lead-scoring-model-sales-trusts": "hubspot-lead-scoring-how-to-build-a-model-sales-trusts",
+  "revops-consultant-vs-in-house-hire-costs": "revops-consultant-vs-in-house-hire-costs-and-when-to-choose-each",
+  "revops-meeting-cadence-weekly-monthly-quarterly-guide": "revops-meeting-cadence",
+  "salesforce-to-hubspot-migration-checklist": "salesforce-to-hubspot-migration-a-practical-checklist",
+  "top-ai-platforms-b2b-saas-customer-revenue-workflows-australia": "top-ai-platforms-for-optimizing-b2b-saas-customer-and-revenue-workflows-in-australia",
+  "what-is-a-crm-copilot-beginners-guide-ai-assistants-sales-tools": "what-is-a-crm-copilot-a-beginners-guide-to-ai-assistants-in-sales-tools",
+  "what-is-a-customer-journey-map-beginners-guide": "what-is-a-customer-journey-map",
+  "what-is-a-lighthouse-customer-choosing-first-gtm-reference-account": "what-is-a-lighthouse-customer-choosing-your-first-gtm-reference-account",
+  "what-is-a-sales-and-marketing-sla-template": "what-is-a-sales-and-marketing-sla",
+  "what-is-a-value-proposition-b2b": "what-is-a-value-proposition",
+  "what-is-an-ai-sdr-beginners-guide": "what-is-an-ai-sdr",
+  "what-is-closed-loop-reporting-revops-guide": "what-is-closed-loop-reporting",
+  "what-is-deal-slippage-causes-prevention": "what-is-deal-slippage",
+  "what-is-land-and-expand-strategy": "what-is-land-and-expand",
+  "what-is-market-segmentation-b2b": "what-is-market-segmentation",
+  "what-is-net-revenue-retention-how-to-calculate-improve": "what-is-net-revenue-retention-how-to-calculate-and-improve-it",
+  "what-is-quote-to-cash-beginners-guide": "what-is-quote-to-cash",
+  "what-is-revenue-attribution-first-touch-last-touch-multi-touch": "what-is-revenue-attribution-first-touch-last-touch-and-multi-touch-explained",
+  "what-is-sales-capacity-planning-beginners-guide": "what-is-sales-capacity-planning-a-beginners-guide",
+  "why-your-revops-engine-is-leaking-revenue": "why-your-revops-engine-is-leaking-revenue-right-now",
+};
+
+/** Posts linked to by their WordPress edit screen: post ID to slug. */
+export const postIdToSlug: Record<string, string> = {
+  "5": "revops-vs-sales-ops-vs-marketing-ops-vs-cs-ops",
+  "6": "what-revenue-operations-actually-is",
+  "12": "how-to-forecast-sales-accurately-in-2026",
+  "25": "what-is-pipeline-coverage-how-much-pipeline-do-you-need",
+  "26": "signs-you-need-to-hire-revops",
+  "27": "tam-sam-som-explained",
+  "71": "hubspot-free-vs-starter-vs-professional",
+};
+
+const redirects = new Map(Object.entries({ ...mistypedSlugs, ...mergedPosts }));
+
+/** The slug to use instead of `slug`, or undefined if it has not moved. */
+export const movedTo = (slug: string) => redirects.get(slug);

@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 // Pages that should not be in the sitemap (thank-you pages, drafts, etc.).
-const EXCLUDE = new Set(["/sitemap.xml"]);
+const EXCLUDE = new Set(["/sitemap.xml", "/rss.xml"]);
 
 const tree = readFileSync(new URL("../src/routeTree.gen.ts", import.meta.url), "utf8");
 const block = tree.match(/fullPaths:([\s\S]*?)\n\s*fileRoutesByTo/);

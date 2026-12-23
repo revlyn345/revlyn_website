@@ -1,29 +1,52 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { breadcrumbSchema } from "../../lib/seo";
 import { fetchBlogPosts } from "../../lib/blog.functions";
 import { ArrowUpRight, BookOpen, Database, Users } from "lucide-react";
 
 export const Route = createFileRoute("/blog/")({
-  // Posts published in WordPress (cms.revlyn.io). If WordPress is down this is
-  // an empty list, and the page still shows the two hand-written articles.
+  // Posts published in WordPress (cms.revlyn.io), 24 to a page. If WordPress is
+  // down this is an empty list, and the page still shows the two hand-written articles.
   // Keep loaded data for 5 minutes so going back and forth is instant.
   staleTime: 5 * 60_000,
-  loader: async () => ({ posts: await fetchBlogPosts() }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => {
+    const page = Number(search["page"]);
+    return Number.isInteger(page) && page > 1 ? { page } : {};
+  },
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loader: async ({ deps: { page } }) => {
+    try {
+      const result = await fetchBlogPosts({ data: page });
+      if (page > result.pageCount) throw notFound();
+      return { ...result, page };
+    } catch (err) {
+      // Page 1 still works without WordPress. Later pages have nothing to show.
+      if (page > 1) throw err;
+      return { posts: [], total: 0, pageCount: 1, page };
+    }
+  },
   headers: () => ({ "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" }),
-  head: () => ({
-    meta: [
-      { title: "CRM and Revenue Engineering Blog | Revlyn" },
-      { name: "description", content: "Practical thinking from Revlyn on CRM, HubSpot, revenue operations, data, automation, and adoption." },
-      { property: "og:title", content: "CRM and Revenue Engineering Blog | Revlyn" },
-      { property: "og:description", content: "Practical thinking on building CRM systems that growing revenue teams can use." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://revlyn.io/blog" },
-      { name: "twitter:card", content: "summary_large_image" },
-    { "script:ld+json": breadcrumbSchema([{ name: "CRM and Revenue Engineering Blog", path: "/blog" }]) },
-  ],
-    links: [{ rel: "canonical", href: "https://revlyn.io/blog" }],
-  }),
+  head: ({ loaderData }) => {
+    const page = loaderData?.page ?? 1;
+    const title = page > 1 ? `CRM and Revenue Engineering Blog, Page ${page} | Revlyn` : "CRM and Revenue Engineering Blog | Revlyn";
+    const url = page > 1 ? `https://revlyn.io/blog?page=${page}` : "https://revlyn.io/blog";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: `${page > 1 ? `Page ${page}: practical` : "Practical"} thinking from Revlyn on CRM, HubSpot, revenue operations, data, automation, and adoption.` },
+        { property: "og:title", content: title },
+        { property: "og:description", content: "Practical thinking on building CRM systems that growing revenue teams can use." },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary_large_image" },
+        { "script:ld+json": breadcrumbSchema([{ name: "CRM and Revenue Engineering Blog", path: "/blog" }]) },
+      ],
+      links: [
+        { rel: "canonical", href: url },
+        { rel: "alternate", type: "application/rss+xml", title: "Revlyn blog", href: "https://revlyn.io/rss.xml" },
+      ],
+    };
+  },
   component: BlogPage,
 });
 
@@ -42,11 +65,12 @@ const handWritten: Card[] = [
 ];
 
 function BlogPage() {
-  const { posts } = Route.useLoaderData();
+  const { posts, total, page, pageCount } = Route.useLoaderData();
   // WordPress returns posts newest first.
   const wp: Card[] = posts.map((p) => ({ key: String(p.id), slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.categories[0], readingTime: p.readingTime, date: p.date, featuredImage: p.featuredImage }));
-  const featured = wp.slice(0, 2);
-  const rest = featured.length > 0 ? [...wp.slice(2), ...handWritten] : [];
+  // The first page opens with the two newest. The hand-written pair closes the last.
+  const featured = page === 1 ? wp.slice(0, 2) : [];
+  const rest = [...wp.slice(featured.length), ...(page === pageCount && wp.length > 0 ? handWritten : [])];
   return (
     <main>
       <section className="relative mx-auto grid min-h-[50vh] max-w-[92rem] content-center overflow-hidden rounded-b-[3.5rem] bg-mint/30 px-5 py-20 sm:px-8 sm:py-24 lg:rounded-b-[6rem]">
@@ -60,12 +84,12 @@ function BlogPage() {
       <section className="reveal mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-24">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><h2 className="font-display text-4xl font-bold sm:text-5xl">Latest articles.</h2><p className="mt-4 max-w-xl text-lg leading-relaxed text-ink/65">Clear explanations and practical next steps for common CRM challenges.</p></div>
-          <p className="font-bold text-ink/45">{posts.length + 2} articles</p>
+          <p className="font-bold text-ink/45">{total + handWritten.length} articles</p>
         </div>
 
         {/* The two newest WordPress posts. If WordPress is unreachable, the two
             hand-written articles are shown here instead. */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        {page === 1 && <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {(featured.length > 0 ? featured : handWritten).map((item, i) => {
             const dark = i === 0;
             return (
@@ -85,12 +109,12 @@ function BlogPage() {
               </article>
             );
           })}
-        </div>
+        </div>}
       </section>
 
       {rest.length > 0 && (
         <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-6 sm:pb-24">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">More from the blog.</h2>
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">{page > 1 ? `Page ${page} of ${pageCount}.` : "More from the blog."}</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((post, i) => (
               <article key={post.key} className={`group relative flex flex-col overflow-hidden rounded-[2rem] border-2 border-ink/10 ${cardTones[i % cardTones.length]} transition-transform duration-300 hover:-translate-y-1`}>
@@ -114,6 +138,15 @@ function BlogPage() {
               </article>
             ))}
           </div>
+          {pageCount > 1 && (
+            <nav aria-label="Blog pages" className="mt-14 flex flex-wrap items-center justify-center gap-2 font-bold">
+              {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                <Link key={n} to="/blog" search={n > 1 ? { page: n } : {}} aria-current={n === page ? "page" : undefined} aria-label={`Page ${n}`} className={`inline-flex size-12 items-center justify-center rounded-2xl border-2 transition-colors ${n === page ? "border-ink bg-ink text-cream" : "border-ink/10 bg-background hover:border-brand hover:text-brand"}`}>
+                  {n}
+                </Link>
+              ))}
+            </nav>
+          )}
         </section>
       )}
 

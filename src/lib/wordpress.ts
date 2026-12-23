@@ -1,4 +1,4 @@
-
+import { mergedPosts, movedTo, postIdToSlug } from "./blog-redirects";
 
 const WORDPRESS_API_URL = (process.env["WORDPRESS_API_URL"] ?? "https://cms.revlyn.io").replace(/\/$/, "");
 
@@ -10,17 +10,34 @@ const REVALIDATE_SECONDS = 60;
 // Small in-memory cache so a busy page does not hit WordPress on every view.
 const cache = new Map<string, { at: number; data: unknown }>();
 
-async function wpFetch<T>(path: string): Promise<{ ok: boolean; status: number; data: T | null }> {
+type WPResponse<T> = { data: T; total: number };
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Reads from WordPress. Tries three times, then falls back to the last good
+ *  copy. Throws if there is none, so an outage is never mistaken for "this post
+ *  does not exist" (which would tell Google to drop the page). */
+async function wpFetch<T>(path: string): Promise<WPResponse<T>> {
   const url = `${WORDPRESS_API_URL}${path}`;
   const hit = cache.get(url);
-  if (hit && Date.now() - hit.at < REVALIDATE_SECONDS * 1000) {
-    return { ok: true, status: 200, data: hit.data as T };
+  if (hit && Date.now() - hit.at < REVALIDATE_SECONDS * 1000) return hit.data as WPResponse<T>;
+
+  let failure: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await wait(300 * attempt);
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`WordPress answered ${res.status}`);
+      const result = { data: (await res.json()) as T, total: Number(res.headers.get("X-WP-Total") ?? 0) };
+      cache.set(url, { at: Date.now(), data: result });
+      return result;
+    } catch (err) {
+      failure = err;
+    }
   }
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!res.ok) return { ok: false, status: res.status, data: null };
-  const data = (await res.json()) as T;
-  cache.set(url, { at: Date.now(), data });
-  return { ok: true, status: res.status, data };
+  console.error("[wordpress]", path, failure);
+  if (hit) return hit.data as WPResponse<T>;
+  throw failure;
 }
 
 // Average adult silent-reading speed, used to estimate "N min read" from
@@ -96,6 +113,7 @@ export type WPPost = WPPostSummary & {
   headings: WPHeading[];
   author: WPAuthor;
   tags: string[];
+  related: WPRelatedPost[];
 };
 
 type RawWPTerm = { id: number; name: string; taxonomy: string };
@@ -111,6 +129,7 @@ type RawWPPost = {
   slug: string;
   date: string;
   modified?: string;
+  categories?: number[];
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
@@ -407,79 +426,113 @@ function toSummary(raw: RawWPPost): WPPostSummary {
 // (categories/tags) — in one request rather than three separate ones.
 const EMBED_PARAM = "_embed=1";
 
-/**
- * Fetch published posts for the blog index, newest first.
- * Returns an empty array (rather than throwing) if WordPress is
- * unreachable, so a backend hiccup never takes down the whole site.
- */
-export async function getPosts(page = 1, perPage = 10): Promise<WPPostSummary[]> {
-  try {
-    const res = await wpFetch<RawWPPost[]>(
-      `/wp-json/wp/v2/posts?${EMBED_PARAM}&per_page=${perPage}&page=${page}&status=publish`,
+export type WPPostRef = { id: number; slug: string; modified: string; categories: number[] };
+
+/** Every published post, newest first, without its text. Posts that were merged
+ *  into another one are left out, so they are in no list and not in the sitemap. */
+export async function getPostIndex(): Promise<WPPostRef[]> {
+  const all: WPPostRef[] = [];
+  for (let page = 1; ; page++) {
+    const { data, total } = await wpFetch<WPPostRef[]>(
+      `/wp-json/wp/v2/posts?per_page=100&page=${page}&status=publish&_fields=id,slug,modified,categories`,
     );
-
-    if (!res.ok || !res.data) {
-      console.error("[wordpress] failed to fetch posts", res.status);
-      return [];
-    }
-
-    return res.data.map(toSummary);
-  } catch (err) {
-    console.error("[wordpress] error fetching posts", err);
-    return [];
+    all.push(...data);
+    if (data.length < 100 || all.length >= total) break;
   }
+  return all.filter((post) => !Object.hasOwn(mergedPosts, post.slug));
+}
+
+export type WPPostsPage = { posts: WPPostSummary[]; total: number; pageCount: number };
+
+/** One page of the blog list. Page 1 holds the newest posts. */
+export async function getPostsPage(page: number, perPage: number): Promise<WPPostsPage> {
+  const index = await getPostIndex();
+  const ids = index.slice((page - 1) * perPage, page * perPage).map((post) => post.id);
+  const pageCount = Math.max(1, Math.ceil(index.length / perPage));
+  if (ids.length === 0) return { posts: [], total: index.length, pageCount };
+  const { data } = await wpFetch<RawWPPost[]>(
+    `/wp-json/wp/v2/posts?${EMBED_PARAM}&per_page=${perPage}&include=${ids.join(",")}&orderby=include&status=publish`,
+  );
+  return { posts: data.map(toSummary), total: index.length, pageCount };
+}
+
+// Posts that live in this codebase, not in WordPress.
+const CODE_POSTS = ["why-crm-adoption-fails", "how-to-clean-crm-data-before-migration"];
+
+/** Corrects links to other blog posts: old addresses go to the current one,
+ *  WordPress edit-screen links go to the post, and a link to a post that does
+ *  not exist becomes plain text (it returns by itself once that post is live). */
+export function fixBlogLinks(html: string, liveSlugs: Set<string>): string {
+  return html.replace(/<a\b([^>]*?)href=(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi, (full, before: string, _q, href: string, after: string, label: string) => {
+    let slug: string | undefined;
+    let suffix = "";
+    if (/\/wp-admin\//.test(href)) {
+      const id = href.match(/[?&](?:amp;|#038;)?post=(\d+)/)?.[1];
+      slug = id ? postIdToSlug[id] : undefined;
+      if (!slug) return label;
+    } else {
+      const match = href.match(/^(?:https?:\/\/(?:www\.|cms\.)?revlyn\.io)?\/blog\/([^/?#]+)\/?([?#].*)?$/i);
+      if (!match?.[1]) return full;
+      slug = match[1];
+      suffix = match[2] ?? "";
+    }
+    slug = movedTo(slug) ?? slug;
+    return liveSlugs.has(slug) ? `<a${before}href="/blog/${slug}${suffix}"${after}>${label}</a>` : label;
+  });
+}
+
+export type WPRelatedPost = { slug: string; title: string };
+
+/** Up to three other posts, from the same category first. */
+async function getRelatedPosts(post: RawWPPost, index: WPPostRef[]): Promise<WPRelatedPost[]> {
+  const others = index.filter((ref) => ref.id !== post.id);
+  const position = index.findIndex((ref) => ref.id === post.id);
+  const same = others.filter((ref) => ref.categories.some((id) => post.categories?.includes(id)));
+  // Start after this post and wrap around, so older posts get links too, not
+  // only the newest three.
+  const pool = same.length >= 3 ? same : others;
+  const start = pool.findIndex((ref) => index.indexOf(ref) > position);
+  const ordered = start > 0 ? [...pool.slice(start), ...pool.slice(0, start)] : pool;
+  const ids = ordered.slice(0, 3).map((ref) => ref.id);
+  if (ids.length === 0) return [];
+  const { data } = await wpFetch<Pick<RawWPPost, "slug" | "title">[]>(
+    `/wp-json/wp/v2/posts?include=${ids.join(",")}&orderby=include&status=publish&_fields=slug,title`,
+  );
+  return data.map((raw) => ({ slug: raw.slug, title: stripTags(raw.title.rendered) }));
 }
 
 /**
  * Fetch a single published post by slug, with full rendered HTML content,
  * a generated table-of-contents (from its H2s), author, and tags.
- * Returns null if not found or WordPress is unreachable.
+ * Returns null only if the post does not exist. Throws if WordPress is down.
  */
 export async function getPostBySlug(slug: string): Promise<WPPost | null> {
+  const { data } = await wpFetch<RawWPPost[]>(
+    `/wp-json/wp/v2/posts?${EMBED_PARAM}&slug=${encodeURIComponent(slug)}&status=publish`,
+  );
+  const post = data[0];
+  if (!post) return null;
+
+  // The article still shows, with its links as written, if these extras fail.
+  let content = post.content.rendered;
+  let related: WPRelatedPost[] = [];
   try {
-    const res = await wpFetch<RawWPPost[]>(
-      `/wp-json/wp/v2/posts?${EMBED_PARAM}&slug=${encodeURIComponent(slug)}&status=publish`,
-    );
-
-    if (!res.ok || !res.data) {
-      console.error("[wordpress] failed to fetch post", slug, res.status);
-      return null;
-    }
-
-    const post = res.data[0];
-    if (!post) return null;
-
-    const withFaqAccordion = restructureFaqSection(normalizeHeadingLevels(post.content.rendered));
-    const { html, headings } = extractHeadingsAndTagContent(withFaqAccordion);
-
-    return {
-      ...toSummary(post),
-      contentHtml: html,
-      headings,
-      author: toAuthor(post._embedded?.author?.[0]),
-      tags: toTags(post._embedded?.["wp:term"]),
-    };
-  } catch (err) {
-    console.error("[wordpress] error fetching post", slug, err);
-    return null;
+    const index = await getPostIndex();
+    content = fixBlogLinks(content, new Set([...index.map((ref) => ref.slug), ...CODE_POSTS]));
+    related = await getRelatedPosts(post, index);
+  } catch {
+    // Already logged by wpFetch.
   }
-}
 
-/** Every published post's slug and last-modified date, for sitemap.xml.
- *  Pages through the API 100 at a time (WordPress's maximum per request). */
-export async function getSitemapPosts(): Promise<{ slug: string; modified: string }[]> {
-  const all: { slug: string; modified: string }[] = [];
-  try {
-    for (let page = 1; page <= 20; page++) {
-      const res = await wpFetch<{ slug: string; modified: string }[]>(
-        `/wp-json/wp/v2/posts?per_page=100&page=${page}&status=publish&_fields=slug,modified`,
-      );
-      if (!res.ok || !res.data || res.data.length === 0) break;
-      all.push(...res.data);
-      if (res.data.length < 100) break;
-    }
-  } catch (err) {
-    console.error("[wordpress] error fetching sitemap posts", err);
-  }
-  return all;
+  const withFaqAccordion = restructureFaqSection(normalizeHeadingLevels(content));
+  const { html, headings } = extractHeadingsAndTagContent(withFaqAccordion);
+
+  return {
+    ...toSummary(post),
+    contentHtml: html,
+    headings,
+    author: toAuthor(post._embedded?.author?.[0]),
+    tags: toTags(post._embedded?.["wp:term"]),
+    related,
+  };
 }

@@ -1,3 +1,4 @@
+import { HubSpotReviews } from "@/components/HubSpotReviews";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { HeroDashboard3D } from "@/components/HeroDashboard3D";
@@ -214,7 +215,7 @@ function Index() {
 
           <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1fr]"><div className="flex flex-col items-start">
             <h1 className="font-display text-[2.05rem] font-bold leading-[0.98] tracking-tight min-[420px]:text-4xl sm:text-6xl lg:text-[3.3rem] xl:text-[4.4rem] 2xl:text-[5.2rem] animate-rise-in">
-              <span className="block whitespace-nowrap">Grow your <span className="text-brand">pipeline,</span></span>
+              <span className="block whitespace-nowrap">Grow your <span className="text-brand">pipeline,</span></span>{" "}
               <span className="block whitespace-nowrap">not your <span className="text-ink/35">spreadsheet.</span></span>
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/65 sm:text-xl animate-rise-in" style={{ animationDelay: "0.15s" }}>
@@ -456,6 +457,7 @@ function Index() {
         <section aria-labelledby="reviews" className="py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <h2 id="reviews" className="reveal font-display text-4xl font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">What clients say <span className="text-brand">when we are not in the room.</span></h2>
+            <HubSpotReviews className="reveal mt-8" />
             <figure className="reveal mt-12 rounded-[2.5rem] border border-ink/10 bg-background p-8 sm:p-12">
               <blockquote className="font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;Revlyn initially helped us clean up and improve our reporting, and that quickly evolved into ongoing support. They&rsquo;ve been hands-on with things like sales rep support, pipeline optimization, and maintaining strong data quality. They also mapped Dialpad to HubSpot, which made it much easier for our sales team to manage everything from a single system.&rdquo;</blockquote>
               <figcaption className="mt-8 flex flex-wrap items-center justify-between gap-4">
