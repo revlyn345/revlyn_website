@@ -30,6 +30,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RenewalsAutomationGuideRouteImport } from './routes/renewals-automation-guide'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as RevopsRouteRouteImport } from './routes/revops/route'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -178,6 +179,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const RevopsRouteRoute = RevopsRouteRouteImport.update({
   id: '/revops',
   path: '/revops',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesRoute = ServicesRouteImport.update({
@@ -428,6 +434,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/renewals-automation-guide': typeof RenewalsAutomationGuideRoute
   '/resources': typeof ResourcesRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -489,6 +496,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/renewals-automation-guide': typeof RenewalsAutomationGuideRoute
   '/resources': typeof ResourcesRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -557,6 +565,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/renewals-automation-guide': typeof RenewalsAutomationGuideRoute
   '/resources': typeof ResourcesRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -626,6 +635,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/renewals-automation-guide'
     | '/resources'
+    | '/rss.xml'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
@@ -687,6 +697,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/renewals-automation-guide'
     | '/resources'
+    | '/rss.xml'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
@@ -754,6 +765,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/renewals-automation-guide'
     | '/resources'
+    | '/rss.xml'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
@@ -822,6 +834,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RenewalsAutomationGuideRoute: typeof RenewalsAutomationGuideRoute
   ResourcesRoute: typeof ResourcesRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -981,6 +994,13 @@ declare module '@tanstack/react-router' {
       path: '/revops'
       fullPath: '/revops'
       preLoaderRoute: typeof RevopsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services': {
@@ -1444,6 +1464,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RenewalsAutomationGuideRoute: RenewalsAutomationGuideRoute,
   ResourcesRoute: ResourcesRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,

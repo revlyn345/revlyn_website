@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbSchema } from "../../lib/seo";
 import { ArrowUpRight, Check, Compass, GraduationCap, LifeBuoy, Settings2, ShieldCheck } from "lucide-react";
 import { BookCallButton } from "@/components/BookCallButton";
+import { HubSpotReviews } from "@/components/HubSpotReviews";
 const hubspotBadge = "/images/partners/hubspot-gold-badge.svg";
 
 export const Route = createFileRoute("/partnerships/hubspot")({
@@ -38,6 +39,7 @@ function HubSpotPartnershipPage() {
           <h1 className="mt-6 font-display text-5xl font-bold leading-none sm:text-7xl">HubSpot, <span className="text-brand">set up</span> to work.</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/70 sm:text-xl">Revlyn is a HubSpot Gold Solutions Partner. We help revenue teams plan, build, and run HubSpot around the way they actually sell.</p>
           <Link to="/hubspot" className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-ink px-7 py-4 font-bold text-cream shadow-tactile-ink transition-all hover:translate-y-0.5 hover:shadow-tactile-ink-sm">See our HubSpot services <ArrowUpRight size={19} /></Link>
+          <HubSpotReviews className="mt-6" />
         </div>
         <div className="mx-auto w-full max-w-sm rounded-[3rem] border-2 border-ink bg-background p-6 shadow-tactile-ink">
           <img src={hubspotBadge} alt="HubSpot Gold Solutions Partner badge" width={1080} height={1080} className="h-auto w-full" />

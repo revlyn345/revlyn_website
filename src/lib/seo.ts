@@ -16,6 +16,20 @@ export const HUBSPOT_PORTAL_ID = "50824762";
 export const absoluteUrl = (path = "/") =>
   path.startsWith("http") ? path : `${SITE_URL}${path === "/" ? "/" : path.replace(/\/$/, "")}`;
 
+/** Adds the site name, unless that would push the title past what Google shows. */
+export const pageTitle = (title: string) => (title.length > 51 ? title : `${title} | ${SITE_NAME}`);
+
+/** Shortens a description to what search results show, ending on a whole word. */
+export function metaDescription(text: string, max = 155) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = cut.lastIndexOf(". ");
+  if (sentence > 90) return cut.slice(0, sentence + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.-]+$/, "")}…`;
+}
+
+export const HUBSPOT_PROFILE_URL = "https://ecosystem.hubspot.com/marketplace/solutions/revlyn";
+
 export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -64,8 +78,8 @@ export const organizationSchema = {
     "CRM reporting",
     "Zoho CRM",
   ],
-  // Official profiles. Add more (YouTube, X, G2, Clutch, HubSpot directory) when they exist.
-  sameAs: ["https://www.linkedin.com/company/revlynhq/"],
+  // Official profiles. Add more (YouTube, X, G2, Clutch) when they exist.
+  sameAs: ["https://www.linkedin.com/company/revlynhq/", HUBSPOT_PROFILE_URL],
 };
 
 export const websiteSchema = {

@@ -5,7 +5,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import staticRoutes from "../generated/static-routes.json";
 import { SITE_URL } from "../lib/seo";
-import { getSitemapPosts } from "../lib/wordpress";
+import { getPostIndex } from "../lib/wordpress";
 
 const escapeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -14,7 +14,9 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const buildDay = new Date().toISOString().slice(0, 10);
-        const posts = await getSitemapPosts();
+        // Throws if WordPress is down. Google then keeps its last good copy
+        // instead of reading a sitemap with every blog post missing.
+        const posts = await getPostIndex();
         const pageUrls = staticRoutes.map(
           (r) => `  <url>\n    <loc>${SITE_URL}${r.path === "/" ? "/" : r.path}</loc>\n    <lastmod>${buildDay}</lastmod>\n    <priority>${r.priority}</priority>\n  </url>`,
         );

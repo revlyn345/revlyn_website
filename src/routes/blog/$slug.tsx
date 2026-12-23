@@ -1,8 +1,9 @@
 
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { fetchBlogPost } from "../../lib/blog.functions";
-import { absoluteUrl, breadcrumbSchema, howToSchema, OG_IMAGE, SITE_URL } from "../../lib/seo";
+import { movedTo } from "../../lib/blog-redirects";
+import { absoluteUrl, breadcrumbSchema, howToSchema, metaDescription, OG_IMAGE, pageTitle, SITE_URL } from "../../lib/seo";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 
 function formatDate(iso: string) {
@@ -11,6 +12,8 @@ function formatDate(iso: string) {
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
+    const slug = movedTo(params.slug);
+    if (slug) throw redirect({ to: "/blog/$slug", params: { slug }, statusCode: 301 });
     const post = await fetchBlogPost({ data: params.slug });
     if (!post) throw notFound();
     return { post };
@@ -19,13 +22,15 @@ export const Route = createFileRoute("/blog/$slug")({
   headers: () => ({ "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" }),
   head: ({ loaderData }) => {
     const post = loaderData?.post;
-    if (!post) return { meta: [{ title: "Article not found | Revlyn" }, { name: "robots", content: "noindex" }] };
+    // No noindex here: a missing post already answers 404, and during a
+    // WordPress outage the tag could make Google drop a real article.
+    if (!post) return { meta: [{ title: "Article unavailable | Revlyn" }] };
     const url = absoluteUrl(`/blog/${post.slug}`);
     const image = post.featuredImage ?? OG_IMAGE;
     return {
       meta: [
-        { title: `${post.title} | Revlyn` },
-        { name: "description", content: post.excerpt },
+        { title: pageTitle(post.title) },
+        { name: "description", content: metaDescription(post.excerpt) },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
         { property: "og:title", content: post.title },
@@ -156,6 +161,21 @@ function WordPressArticle() {
             </p>
           </div>
         </aside>
+        {post.related.length > 0 && (
+          <nav aria-labelledby="related" className="mx-auto max-w-6xl px-5 pt-16 sm:px-6">
+            <h2 id="related" className="font-display text-3xl font-bold">Keep reading.</h2>
+            <ul className="mt-6 grid gap-5 md:grid-cols-3">
+              {post.related.map((item) => (
+                <li key={item.slug}>
+                  <Link to="/blog/$slug" params={{ slug: item.slug }} className="group flex h-full flex-col justify-between gap-6 rounded-[2rem] border-2 border-ink/10 bg-background p-6 font-bold leading-snug transition-colors hover:border-brand">
+                    {item.title}
+                    <ArrowUpRight size={18} className="text-grape group-hover:text-brand" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <NewsletterSignup source="Blog post" />
         
       </article>

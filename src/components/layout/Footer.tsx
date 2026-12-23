@@ -1,18 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { ArrowUpRight, Linkedin, Rss } from "lucide-react";
 import logo from "../../assets/revlyn-logo-dark.webp";
 import { HubSpotBadge } from "../HubSpotBadge";
 import { FooterNewsletter } from "../NewsletterSignup";
 
 const footerLink = "text-cream/65 transition-colors hover:text-sun";
 
-// LinkedIn is live; the rest are placeholders until the real profiles exist.
+// Only profiles that exist. Add X, YouTube, Instagram or Facebook here once they do.
 const socialLinks = [
   { label: "LinkedIn", href: "https://www.linkedin.com/company/revlynhq/", Icon: Linkedin },
-  { label: "X (Twitter)", href: "#", Icon: Twitter },
-  { label: "YouTube", href: "#", Icon: Youtube },
-  { label: "Instagram", href: "#", Icon: Instagram },
-  { label: "Facebook", href: "#", Icon: Facebook },
+  { label: "Blog RSS feed", href: "/rss.xml", Icon: Rss },
 ];
 
 export function Footer() {
